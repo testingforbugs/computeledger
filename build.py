@@ -175,7 +175,9 @@ def gpu_page(snap, snaps) -> str:
         per = p["hourly_usd"] / p["gpu_count"]
         m = norm_model(p["gpu_model"])
         if m not in best or per < best[m]["per"]:
-            best[m] = dict(per=per, provider=p["provider"], name=p["name"], how="on-demand cloud")
+            spot = "spot" in p["plan_id"].lower()
+            best[m] = dict(per=per, provider=p["provider"], name=p["name"],
+                           how="spot (can be interrupted)" if spot else "on-demand cloud")
     for p in market:
         m = norm_model(p["gpu_model"])
         per = p["extra"]["p25_hourly"]
@@ -230,7 +232,8 @@ doesn't skew the figure. Marketplace hosts vary in reliability and network speed
 <div class="scroll"><table class="sortable"><thead><tr><th>Provider</th><th>Plan</th><th>GPU</th><th class="n">GPUs</th><th class="n">VRAM</th>
 <th class="n">$/hour</th><th class="n">$/GPU-hour</th><th class="n">Regions</th></tr></thead>
 <tbody>{''.join(frows)}</tbody></table></div>
-<p class="note">"~" means the GPU count was worked out from the plan's total VRAM because the provider doesn't list it.</p>"""
+<p class="note">"~" means the GPU count was worked out from the plan's total VRAM because the provider doesn't list it.
+Plans with "spot" in the name are cheaper but can be interrupted when the provider needs the capacity back.</p>"""
 
 
 def offers_txt(p, short=False):
