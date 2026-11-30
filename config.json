@@ -5,7 +5,7 @@
   "providers": {
     "Vultr": {
       "pricing_url": "https://www.vultr.com/pricing/",
-      "affiliate_url": ""
+      "affiliate_url": "https://www.vultr.com/?ref=9939175"
     },
     "Akamai (Linode)": {
       "pricing_url": "https://www.linode.com/pricing/",
@@ -21,7 +21,7 @@
     },
     "Vast.ai (marketplace)": {
       "pricing_url": "https://vast.ai/pricing",
-      "affiliate_url": ""
+      "affiliate_url": "https://cloud.vast.ai/?ref_id=887700"
     }
   }
 }
