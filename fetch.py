@@ -122,27 +122,47 @@ def fetch_linode():
     return out
 
 
+def do_gpu_model(m):
+    """'nvidia_rtx4000_ada' -> 'RTX 4000 ADA', 'nvidia_h100' -> 'H100'."""
+    if not m:
+        return None
+    s = str(m).lower()
+    for v in ("nvidia_", "amd_"):
+        s = s.replace(v, "")
+    s = re.sub(r"^rtx(\d)", r"rtx \1", s).replace("_", " ")
+    return s.upper()
+
+
 def fetch_digitalocean():
     token = os.environ.get("DIGITALOCEAN_TOKEN", "").strip()
     if not token:
         return None  # optional provider
     out = []
     url = "https://api.digitalocean.com/v2/sizes?per_page=200"
-    data = get_json(url, {"Authorization": f"Bearer {token}"})
-    for s in data.get("sizes", []):
-        if not s.get("available", True):
-            continue
-        gi = s.get("gpu_info") or {}
-        gpu = bool(gi)
-        out.append(rec(
-            provider="DigitalOcean", plan_id=str(s["slug"]), kind="gpu" if gpu else "vps",
-            name=str(s.get("description") or s["slug"]), vcpus=num(s.get("vcpus")),
-            ram_gb=round(num(s.get("memory"), 0) / 1024, 2), disk_gb=num(s.get("disk")),
-            transfer_tb=num(s.get("transfer")), monthly_usd=num(s.get("price_monthly")),
-            hourly_usd=num(s.get("price_hourly")), gpu_model=gi.get("model"),
-            gpu_count=int(num(gi.get("count"), 0) or 0),
-            gpu_vram_gb=num((gi.get("vram") or {}).get("amount")), regions=len(s.get("regions") or []),
-        ))
+    pages = 0
+    while url and pages < 20:
+        pages += 1
+        data = get_json(url, {"Authorization": f"Bearer {token}"})
+        for s in data.get("sizes", []):
+            if not s.get("available", True):
+                continue
+            gi = s.get("gpu_info") or {}
+            gpu = bool(gi)
+            regions = len(s.get("regions") or [])
+            out.append(rec(
+                provider="DigitalOcean", plan_id=str(s["slug"]), kind="gpu" if gpu else "vps",
+                name=str(s["slug"]), vcpus=num(s.get("vcpus")),
+                ram_gb=round(num(s.get("memory"), 0) / 1024, 2), disk_gb=num(s.get("disk")),
+                transfer_tb=num(s.get("transfer")), monthly_usd=num(s.get("price_monthly")),
+                hourly_usd=num(s.get("price_hourly")), gpu_model=do_gpu_model(gi.get("model")),
+                gpu_count=int(num(gi.get("count"), 0) or 0),
+                gpu_vram_gb=num((gi.get("vram") or {}).get("amount")),
+                # "available" is already true here; an empty region list means "not listed", not sold out
+                regions=regions or None,
+            ))
+        nxt = ((data.get("links") or {}).get("pages") or {}).get("next")
+        # only follow pagination links back to the same API host
+        url = nxt if isinstance(nxt, str) and nxt.startswith("https://api.digitalocean.com/") else None
     return out
 
 

@@ -91,5 +91,41 @@ class BuildTests(unittest.TestCase):
         self.assertNotIn("$3.00", card)
 
 
+class DigitalOceanTests(unittest.TestCase):
+    def test_paginates_and_normalizes(self):
+        import fetch
+        pages = {
+            "https://api.digitalocean.com/v2/sizes?per_page=200": {
+                "sizes": [{"slug": "s-1vcpu-1gb", "available": True, "vcpus": 1, "memory": 1024, "disk": 25,
+                           "transfer": 1, "price_monthly": 6, "price_hourly": 0.009, "regions": ["nyc1"]}],
+                "links": {"pages": {"next": "https://api.digitalocean.com/v2/sizes?page=2&per_page=200"}}},
+            "https://api.digitalocean.com/v2/sizes?page=2&per_page=200": {
+                "sizes": [{"slug": "gpu-h100x1-80gb", "available": True, "vcpus": 20, "memory": 245760, "disk": 720,
+                           "transfer": 15, "price_monthly": 2500, "price_hourly": 3.39, "regions": [],
+                           "gpu_info": {"count": 1, "model": "nvidia_h100", "vram": {"amount": 80, "unit": "gib"}}},
+                          {"slug": "gone", "available": False}],
+                "links": {"pages": {"next": "https://evil.example.com/steal"}}},
+        }
+        calls = []
+        orig_get, orig_env = fetch.get_json, fetch.os.environ.get("DIGITALOCEAN_TOKEN")
+        def fake(url, headers=None):
+            calls.append(url)
+            return pages[url]
+        try:
+            fetch.get_json = fake
+            fetch.os.environ["DIGITALOCEAN_TOKEN"] = "test"
+            out = fetch.fetch_digitalocean()
+        finally:
+            fetch.get_json = orig_get
+            if orig_env is None:
+                fetch.os.environ.pop("DIGITALOCEAN_TOKEN", None)
+            else:
+                fetch.os.environ["DIGITALOCEAN_TOKEN"] = orig_env
+        self.assertEqual(len(calls), 2)                      # followed next, ignored foreign host
+        self.assertEqual([p["plan_id"] for p in out], ["s-1vcpu-1gb", "gpu-h100x1-80gb"])
+        gpu = out[1]
+        self.assertEqual((gpu["kind"], gpu["gpu_model"], gpu["gpu_count"], gpu["regions"]), ("gpu", "H100", 1, None))
+
+
 if __name__ == "__main__":
     unittest.main()
