@@ -81,6 +81,14 @@ def layout(path: str, title: str, desc: str, body: str, updated: str) -> str:
 <meta property="og:title" content="{esc(full_title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="website">
+<meta property="og:url" content="{esc(BASE + '/' + path)}">
+<meta property="og:site_name" content="{esc(SITE)}">
+<meta property="og:image" content="{esc(BASE + '/og-image.png')}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{esc(SITE)}: VPS and GPU cloud prices, checked every day">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{esc(BASE + '/og-image.png')}">
 <link rel="alternate" type="application/rss+xml" title="{esc(SITE)} price changes" href="/feed.xml">
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js" defer></script>
