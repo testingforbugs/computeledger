@@ -1,0 +1,27 @@
+{
+  "site_name": "ComputeLedger",
+  "tagline": "VPS and GPU cloud prices, checked every day",
+  "base_url": "https://example.pages.dev",
+  "providers": {
+    "Vultr": {
+      "pricing_url": "https://www.vultr.com/pricing/",
+      "affiliate_url": ""
+    },
+    "Akamai (Linode)": {
+      "pricing_url": "https://www.linode.com/pricing/",
+      "affiliate_url": ""
+    },
+    "DigitalOcean": {
+      "pricing_url": "https://www.digitalocean.com/pricing",
+      "affiliate_url": ""
+    },
+    "Hetzner": {
+      "pricing_url": "https://www.hetzner.com/cloud/",
+      "affiliate_url": ""
+    },
+    "Vast.ai (marketplace)": {
+      "pricing_url": "https://vast.ai/pricing",
+      "affiliate_url": ""
+    }
+  }
+}
