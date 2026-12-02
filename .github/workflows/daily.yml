@@ -2,7 +2,8 @@ name: Daily prices
 
 on:
   schedule:
-    - cron: "17 6 * * *"   # every day 06:17 UTC
+    - cron: "17 6 * * *"    # every day 06:17 UTC
+    - cron: "43 17 * * *"   # backup: GitHub sometimes delays or drops scheduled runs; same-day reruns just refresh the snapshot
   workflow_dispatch:
   push:
     branches: [main]
